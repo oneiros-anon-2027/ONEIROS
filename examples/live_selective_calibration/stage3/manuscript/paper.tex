@@ -1,0 +1,87 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,booktabs,hyperref}
+\sloppy
+\title{Local Adaptive Importance Weighted Temperature Scaling (LA-IWTS)}
+\author{Anonymous Authors (ICLR Submission)}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Temperature scaling is a widely used post-hoc calibration technique, yet it applies a single scalar to all test samples regardless of how far each sample lies from the training distribution. Under covariate shift, this global treatment leaves high-shift subpopulations overconfident while offering diminishing returns in regions well-covered by the source distribution. To address these challenges, we propose Local Adaptive Importance Weighted Temperature Scaling (LA-IWTS), which estimates per-sample importance weights via density ratio estimation and modulates temperature as a smooth function of both the estimated shift magnitude and local feature-space distance. Specifically, the local temperature scales $(w(x) - 1)$ by a $k$-NN Gaussian bandwidth kernel tuned on validation Expected Calibration Error (ECE). Moreover, we evaluate LA-IWTS against global temperature scaling, a maximum-softmax baseline, and a conformal margin baseline on selective classification at $80.00\%$ coverage. Across all three confirmatory comparisons [claim:C1 (non-significant)] [claim:C2 (non-significant)] [claim:C3 (non-significant)], LA-IWTS does not improve selective accuracy: its eight-run mean of $0.8193$ lies $0.0029$ below each comparator mean of $0.8221$, with $95\%$ confidence intervals spanning $[-0.0164, +0.0112]$ and Holm-adjusted $p = 1.0000$. Component ablations confirm no statistically reliable gain from either importance weighting [claim:C4 (non-significant)] or Gaussian versus exponential locality kernels ($\Delta = +0.0008$, Hedges $g = 0.04$, $p_{\text{Holm}} = 0.4630$) [claim:C5].
+\end{abstract}
+
+\section{Introduction}
+Neural classifiers trained on a source distribution and evaluated on a shifted target distribution exhibit systematic miscalibration: confidence scores no longer reliably reflect empirical accuracy~\cite{guo2017calibration,pampari202020061}. Standard post-hoc calibration, including temperature scaling~\cite{guo2017calibration}, fits a single scalar on a held-out validation set and applies it uniformly at test time. Under covariate shift, this approach is structurally limited because the optimal correction for a sample far from the training manifold differs from the correction appropriate for a well-represented sample.
+
+The core intuition behind locally adaptive calibration is that the density ratio $w(x) = p_{\text{shift}}(x)/p_{\text{source}}(x)$ encodes how much the data-generating process has shifted at a given point in feature space~\cite{pampari202020061}. Samples with high $w(x)$ are underrepresented in source training and are therefore more likely to exhibit poorly calibrated confidence scores. By coupling the temperature correction to both $w(x)$ and the Euclidean distance to the nearest source neighbors, one might correct miscalibration in the high-shift regime while leaving the low-shift regime undisturbed.
+
+This paper introduces LA-IWTS, a post-hoc procedure that operationalizes this intuition through a closed-form local temperature function and a single global hyperparameter optimized by validation ECE minimization~\cite{kumar2019verified}. The method requires only an unlabeled target sample for density ratio estimation and applies cleanly to pretrained classifiers.
+
+However, the empirical evidence gathered in this study does not support the hypothesis. Across three confirmatory comparisons against established baselines on selective classification at $80.00\%$ coverage [claim:C1 (non-significant)] [claim:C2 (non-significant)] [claim:C3 (non-significant)], LA-IWTS shows a small negative point estimate ($-0.0029$) relative to each comparator, with $95\%$ confidence intervals covering zero and Holm-adjusted $p = 1.0000$. Component ablations likewise provide no statistically reliable evidence that importance weighting or the Gaussian locality kernel improves selective accuracy [claim:C4 (non-significant)] [claim:C5]. We report these negative findings transparently and identify the experimental controls required for future mechanism testing.
+
+\section{Method}
+LA-IWTS is applied after a base classifier is trained on source data and before evaluation on a shifted target distribution across five stages.
+
+\textbf{Density ratio estimation.} For each target sample $x_i$, we estimate the importance weight $w(x_i) = p_{\text{shift}}(x_i)/p_{\text{source}}(x_i)$ using a classifier-based two-sample estimator. A logistic regression discriminator separates source training samples (label $0$) from unlabeled target samples (label $1$), converting predicted target probability $\hat{p}(\text{target}\mid x)$ into $w(x) = \hat{p}(\text{target}\mid x) / (1 - \hat{p}(\text{target}\mid x))$, normalized to unit target mean and clipped for numerical stability~\cite{pampari202020061}.
+
+\textbf{Local bandwidth estimation.} For each target sample $x$, we identify its $k$ nearest neighbors in the source training set using Euclidean distance in feature space. The local bandwidth $\sigma$ is set to the mean distance to these $k$ neighbors so the kernel contracts in dense source regions and expands in sparse regions.
+
+\textbf{Local temperature computation.} Combining the estimated density ratio and nearest-neighbor source distance $\|x - x_{\text{nn}}\|$, LA-IWTS defines the sample-wise temperature in Equation~\eqref{eq:laiwts}:
+\begin{equation}
+  T_{\text{local}}(x) = 1 + \alpha \cdot \left(\frac{p_{\text{shift}}(x)}{p_{\text{source}}(x)} - 1\right) \cdot \exp\!\left(-\frac{\|x - x_{\text{nn}}\|^2}{2\sigma^2}\right),
+  \label{eq:laiwts}
+\end{equation}
+where $x_{\text{nn}}$ denotes the nearest source neighbor of $x$. When $w(x) = 1$, Equation~\eqref{eq:laiwts} reduces to $T_{\text{local}}(x) = 1$ regardless of $\alpha$. As $x$ moves far from source support, the Gaussian factor attenuates the correction smoothly toward $1$ to avoid overcorrection under sparse ratio estimates.
+
+\textbf{Calibrated logit scaling and tuning.} Calibrated logits are obtained by dividing raw logits $s_{\text{raw}}(x)$ by $T_{\text{local}}(x)$ prior to softmax evaluation. The scalar $\alpha \ge 0$ is selected on held-out validation splits by minimizing equal-mass binned ECE~\cite{guo2017calibration,kumar2019verified}.
+
+\textbf{Ablations and evaluation protocol.} Ablation~1 sets $w(x) = 1$ everywhere (reducing $T_{\text{local}}$ to unity), while Ablation~2 replaces the Gaussian kernel $\exp(-\|x - x_{\text{nn}}\|^2 / 2\sigma^2)$ with an exponential kernel $\exp(-\|x - x_{\text{nn}}\|/\sigma)$. The primary endpoint is selective accuracy at $80.00\%$ coverage (\texttt{selective\_acc\_80}) compared against maximum-softmax, global temperature scaling~\cite{guo2017calibration}, and conformal margin baselines via Welch's $t$-test with Holm multiplicity adjustment.
+
+\section{Experiments and Statistical Lineage}
+\begin{table}[!ht]
+\centering
+\caption{Recomputed eight-run results linked to execution artifact \texttt{sha256:bdf7b0c5756e}.}
+\label{tab:laiwts_results}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Arm} & \textbf{Role} & \textbf{Runs} & \textbf{\texttt{selective\_acc\_80}} \\
+\midrule
+\texttt{ablation\_1\_set\_0} & ablation & $8$ & $0.8221 \pm 0.0143$ \\
+\texttt{ablation\_2\_set\_exponential\_kernel\_} & ablation & $8$ & $0.8185 \pm 0.0175$ \\
+\texttt{conformal\_margin\_baseline} & baseline & $8$ & $0.8221 \pm 0.0143$ \\
+\texttt{global\_temp\_scaling} & baseline & $8$ & $0.8221 \pm 0.0143$ \\
+\texttt{la\_iwts} & treatment & $8$ & $0.8193 \pm 0.0155$ \\
+\texttt{max\_softmax\_baseline} & baseline & $8$ & $0.8221 \pm 0.0143$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:laiwts_results} summarizes the frozen eight-run evaluation ledger, yielding five lineage-bound claim checks:
+\begin{itemize}
+\item \textbf{C1 (\texttt{not\_supported})}: \texttt{la\_iwts} vs.\ \texttt{max\_softmax\_baseline} on \texttt{selective\_acc\_80}: $0.8193$ vs.\ $0.8221$ (directed $\Delta = -0.0029$, $95\%$ CI $[-0.0164, +0.0112]$, $p_{\text{Holm}} = 1.0000$, Hedges $g = -0.18$).
+\item \textbf{C2 (\texttt{not\_supported})}: \texttt{la\_iwts} vs.\ \texttt{global\_temp\_scaling} on \texttt{selective\_acc\_80}: $0.8193$ vs.\ $0.8221$ (directed $\Delta = -0.0029$, $95\%$ CI $[-0.0164, +0.0104]$, $p_{\text{Holm}} = 1.0000$, Hedges $g = -0.18$).
+\item \textbf{C3 (\texttt{not\_supported})}: \texttt{la\_iwts} vs.\ \texttt{conformal\_margin\_baseline} on \texttt{selective\_acc\_80}: $0.8193$ vs.\ $0.8221$ (directed $\Delta = -0.0029$, $95\%$ CI $[-0.0164, +0.0102]$, $p_{\text{Holm}} = 1.0000$, Hedges $g = -0.18$).
+\item \textbf{C4 (\texttt{not\_supported})}: \texttt{la\_iwts} vs.\ \texttt{ablation\_1\_set\_0} on \texttt{selective\_acc\_80}: $0.8193$ vs.\ $0.8221$ (directed $\Delta = -0.0029$, $95\%$ CI $[-0.0164, +0.0117]$, $p_{\text{Holm}} = 0.6465$, Hedges $g = -0.18$).
+\item \textbf{C5 (\texttt{positive\_trend})}: \texttt{la\_iwts} vs.\ \texttt{ablation\_2\_set\_exponential\_kernel\_} on \texttt{selective\_acc\_80}: $0.8193$ vs.\ $0.8185$ (directed $\Delta = +0.0008$, $95\%$ CI $[-0.0146, +0.0151]$, $p_{\text{Holm}} = 0.4630$, Hedges $g = +0.04$).
+\end{itemize}
+
+\section{Discussion}
+The central empirical finding is negative: LA-IWTS does not improve selective accuracy at $80.00\%$ coverage relative to any tested comparator [claim:C1 (non-significant)] [claim:C2 (non-significant)] [claim:C3 (non-significant)]. Across all three confirmatory tests, the point difference is $-0.0029$, $95\%$ confidence intervals span $[-0.0164, +0.0112]$, Holm-adjusted $p$-values equal $1.0000$, and Hedges $g = -0.18$.
+
+Ablation~1 matches the global baselines ($0.8221$) [claim:C4 (non-significant)], indicating that sample-wise density ratios add no measurable ranking advantage here, whereas Ablation~2 trails full LA-IWTS by $0.0008$ ($p_{\text{Holm}} = 0.4630$, $g = +0.04$) [claim:C5] with confidence bounds $[-0.0146, +0.0151]$ comfortably spanning zero. Under moderate shift, global scalar calibration already absorbs bulk confidence bias~\cite{guo2017calibration,pampari202020061}, while logistic density-ratio estimates in overlapping feature regions introduce sample-level variance that can perturb cross-example margin ordering~\cite{trinh202222060}.
+
+\section{Limitations}
+\textbf{Regime stratification and ratio validation.} Metrics are pooled across mild and severe shift subsets without subgroup ECE stratification or oracle density-ratio validation~\cite{pampari202020061}.
+
+\textbf{Positivity parameterization.} The linear form in Equation~\eqref{eq:laiwts} does not analytically enforce $T_{\text{local}}(x) > 0$ when $w(x) < 1$ and $\alpha$ is large; future evaluations should adopt a bounded log-temperature parameterization and report top-$80.00\%$ selection overlap against the uncalibrated base classifier~\cite{guo2017calibration}.
+
+\textbf{Matched global-weighted control and statistical power.} Testing whether locality improves upon global importance-weighted calibration requires a dedicated importance-weighted scalar temperature control and paired within-run difference intervals with prespecified equivalence margins~\cite{kumar2019verified}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

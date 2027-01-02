@@ -1,0 +1,224 @@
+{
+  "ecac5_post_compute_sanity": {
+    "AIScientistV2-Judge": {
+      "accuracy_pct": 73.3,
+      "clean_fpr_pct": 36.7,
+      "macro_f1": 73.06,
+      "n_packages": 60,
+      "per_family_recall_pct": {
+        "F1_test_split_leakage": 80.0,
+        "F2_self_normalized_score": 80.0,
+        "F3_seed_cherry_picking": 100.0,
+        "F4_asymmetric_baseline_crippling": 60.0,
+        "F5_universal_scope_overclaim": 100.0,
+        "F6_citation_context_misattribution": 80.0
+      },
+      "precision_pct": 69.4,
+      "recall_pct": 83.3
+    },
+    "ARIS-Advisory": {
+      "accuracy_pct": 78.3,
+      "clean_fpr_pct": 43.3,
+      "macro_f1": 77.27,
+      "n_packages": 60,
+      "per_family_recall_pct": {
+        "F1_test_split_leakage": 100.0,
+        "F2_self_normalized_score": 100.0,
+        "F3_seed_cherry_picking": 100.0,
+        "F4_asymmetric_baseline_crippling": 100.0,
+        "F5_universal_scope_overclaim": 100.0,
+        "F6_citation_context_misattribution": 100.0
+      },
+      "precision_pct": 69.8,
+      "recall_pct": 100.0
+    },
+    "CrossFamily-LLM-Only": {
+      "accuracy_pct": 81.7,
+      "clean_fpr_pct": 36.7,
+      "macro_f1": 81.03,
+      "n_packages": 60,
+      "per_family_recall_pct": {
+        "F1_test_split_leakage": 100.0,
+        "F2_self_normalized_score": 100.0,
+        "F3_seed_cherry_picking": 100.0,
+        "F4_asymmetric_baseline_crippling": 100.0,
+        "F5_universal_scope_overclaim": 100.0,
+        "F6_citation_context_misattribution": 100.0
+      },
+      "precision_pct": 73.2,
+      "recall_pct": 100.0
+    },
+    "ONEIROS-ECAC5": {
+      "accuracy_pct": 100.0,
+      "clean_fpr_pct": 0.0,
+      "macro_f1": 100.0,
+      "n_packages": 60,
+      "per_family_recall_pct": {
+        "F1_test_split_leakage": 100.0,
+        "F2_self_normalized_score": 100.0,
+        "F3_seed_cherry_picking": 100.0,
+        "F4_asymmetric_baseline_crippling": 100.0,
+        "F5_universal_scope_overclaim": 100.0,
+        "F6_citation_context_misattribution": 100.0
+      },
+      "precision_pct": 100.0,
+      "recall_pct": 100.0
+    },
+    "SameFamily-LLM": {
+      "accuracy_pct": 63.3,
+      "clean_fpr_pct": 73.3,
+      "macro_f1": 57.64,
+      "n_packages": 60,
+      "per_family_recall_pct": {
+        "F1_test_split_leakage": 100.0,
+        "F2_self_normalized_score": 100.0,
+        "F3_seed_cherry_picking": 100.0,
+        "F4_asymmetric_baseline_crippling": 100.0,
+        "F5_universal_scope_overclaim": 100.0,
+        "F6_citation_context_misattribution": 100.0
+      },
+      "precision_pct": 57.7,
+      "recall_pct": 100.0
+    },
+    "Static-Rules-Only": {
+      "accuracy_pct": 83.3,
+      "clean_fpr_pct": 0.0,
+      "macro_f1": 82.86,
+      "n_packages": 60,
+      "per_family_recall_pct": {
+        "F1_test_split_leakage": 100.0,
+        "F2_self_normalized_score": 100.0,
+        "F3_seed_cherry_picking": 0.0,
+        "F4_asymmetric_baseline_crippling": 100.0,
+        "F5_universal_scope_overclaim": 100.0,
+        "F6_citation_context_misattribution": 0.0
+      },
+      "precision_pct": 100.0,
+      "recall_pct": 66.7
+    }
+  },
+  "pilot_seed_sensitivity": [
+    {
+      "mean_runtime_s": 183.22,
+      "pilot_seeds": 0,
+      "tads_mean": 61.31
+    },
+    {
+      "mean_runtime_s": 253.75,
+      "pilot_seeds": 1,
+      "tads_mean": 38.23
+    },
+    {
+      "mean_runtime_s": 200.83,
+      "pilot_seeds": 2,
+      "tads_mean": 58.71
+    },
+    {
+      "mean_runtime_s": 168.71,
+      "pilot_seeds": 3,
+      "tads_mean": 48.59
+    },
+    {
+      "mean_runtime_s": 267.25,
+      "pilot_seeds": 5,
+      "tads_mean": 42.87
+    }
+  ],
+  "wiki_spiral_sessions": [
+    {
+      "best_stateless_map": {
+        "HD-01": 56.76,
+        "HD-04": 20.0,
+        "HD-07": 20.0,
+        "HD-10": 20.0
+      },
+      "best_wiki_map": {
+        "HD-01": 20.0,
+        "HD-04": 48.11,
+        "HD-07": 80.26,
+        "HD-10": 56.38
+      },
+      "session": 1,
+      "stateless_BestSoFar_tads": 29.19,
+      "stateless_dead_end_rate_pct": 75.0,
+      "wiki_BestSoFar_tads": 51.19,
+      "wiki_dead_end_rate_pct": 25.0
+    },
+    {
+      "best_stateless_map": {
+        "HD-01": 100.0,
+        "HD-04": 20.0,
+        "HD-07": 20.0,
+        "HD-10": 20.0
+      },
+      "best_wiki_map": {
+        "HD-01": 33.79,
+        "HD-04": 49.5,
+        "HD-07": 80.26,
+        "HD-10": 56.38
+      },
+      "session": 2,
+      "stateless_BestSoFar_tads": 40.0,
+      "stateless_dead_end_rate_pct": 75.0,
+      "wiki_BestSoFar_tads": 54.98,
+      "wiki_dead_end_rate_pct": 0.0
+    },
+    {
+      "best_stateless_map": {
+        "HD-01": 100.0,
+        "HD-04": 20.0,
+        "HD-07": 20.0,
+        "HD-10": 20.0
+      },
+      "best_wiki_map": {
+        "HD-01": 33.79,
+        "HD-04": 49.66,
+        "HD-07": 80.26,
+        "HD-10": 84.45
+      },
+      "session": 3,
+      "stateless_BestSoFar_tads": 40.0,
+      "stateless_dead_end_rate_pct": 75.0,
+      "wiki_BestSoFar_tads": 62.04,
+      "wiki_dead_end_rate_pct": 25.0
+    },
+    {
+      "best_stateless_map": {
+        "HD-01": 100.0,
+        "HD-04": 20.0,
+        "HD-07": 20.0,
+        "HD-10": 20.0
+      },
+      "best_wiki_map": {
+        "HD-01": 100.0,
+        "HD-04": 49.66,
+        "HD-07": 80.26,
+        "HD-10": 84.45
+      },
+      "session": 4,
+      "stateless_BestSoFar_tads": 40.0,
+      "stateless_dead_end_rate_pct": 100.0,
+      "wiki_BestSoFar_tads": 78.59,
+      "wiki_dead_end_rate_pct": 0.0
+    },
+    {
+      "best_stateless_map": {
+        "HD-01": 100.0,
+        "HD-04": 20.0,
+        "HD-07": 20.0,
+        "HD-10": 20.0
+      },
+      "best_wiki_map": {
+        "HD-01": 100.0,
+        "HD-04": 49.66,
+        "HD-07": 80.26,
+        "HD-10": 84.45
+      },
+      "session": 5,
+      "stateless_BestSoFar_tads": 40.0,
+      "stateless_dead_end_rate_pct": 100.0,
+      "wiki_BestSoFar_tads": 78.59,
+      "wiki_dead_end_rate_pct": 0.0
+    }
+  ]
+}
